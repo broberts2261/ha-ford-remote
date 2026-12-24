@@ -1,0 +1,594 @@
+{
+    "selector": {
+        "region": {
+            "options": {
+                "aaa": "------ FORD Fahrzeuge ------",
+                "deu": "Deutschland",
+                "dnk": "Dänemark",
+                "fra": "Frankreich",
+                "nld": "Niederlande",
+                "ita": "Italien",
+                "esp": "Spanien",
+                "nor": "Norwegen",
+                "pol": "Polen",
+                "prt": "Portugal",
+                "gbr": "Vereinigtes Königreich Großbritannien und Irland",
+                "aus": "Australien [benötigt einen 'ford.com.au/ford.co.nz' Konto]",
+                "nzl": "Neuseeland [benötigt einen 'ford.co.nz/ford.com.au' Konto]",
+                "zaf": "Südafrika [benötigt einen 'ford.co.za' Konto]",
+                "can": "Kanada",
+                "mex": "Mexiko",
+                "usa": "Die Vereinigten Staaten von Amerika",
+                "bra": "Brasilien [benötigt einen 'ford.com.br/ford.com.ar' Konto]",
+                "arg": "Argentinien [benötigt einen 'ford.com.ar/ford.com.br' Konto]",
+                "rest_of_europe": "Andere europäische Länder",
+                "rest_of_world": "Rest der Welt",
+                "zzz": "------ LINCOLN Fahrzeuge ------",
+                "lincoln_usa": "Vereinigten Staaten von Amerika"
+            }
+        },
+        "setup_type": {
+            "options": {
+                "new_account": "Ein neues FordPass™/The Lincoln Way™ Konto (oder neue Region) hinzufügen",
+                "add_vehicle": "Ein weiteres Fahrzeug aus einem bestehenden FordPass™/The Lincoln Way™ Konto/Region hinzufügen"
+            }
+        },
+        "brand": {
+            "options": {
+                "ford": "Ford Fahrzeuge - FordPass™ App",
+                "lincoln": "Lincoln Fahrzeuge - The Lincoln Way™ App"
+            }
+        },
+        "precondition_temperature": {
+            "options": {
+                "low": "Kühl",
+                "medium": "Mittel",
+                "high": "Warm",
+                "off": "Aus"
+            }
+        },
+        "schedule_days": {
+            "options": {
+                "monday": "01 Montag",
+                "tuesday": "02 Dienstag",
+                "wednesday": "03 Mittwoch",
+                "thursday": "04 Donnerstag",
+                "friday": "05 Freitag",
+                "saturday": "06 Samstag",
+                "sunday": "07 Sonntag"
+            }
+        }
+    },
+    "config": {
+        "abort": {
+            "already_configured": "Konto ist bereits konfiguriert",
+            "no_vehicles": "Keine Fahrzeuge im Konto oder alle sind bereits konfiguriert",
+            "reauth_successful": "Re-Autorisierung abgeschlossen",
+            "reconfigure_successful": "Die Neukonfiguration war erfolgreich",
+            "reauth_reload_failed": "Re-Authorization abgeschlossen\n\nDie Integration konnte jedoch nicht neu geladen werden. Bitte starte Home Assistant neu, um die erneute Autorisierung abzuschließen, oder überprüfe dein System Protokoll für weitere Details.",
+            "reauth_unsuccessful": "Re-Autorisierung fehlgeschlagen\n\nBitte prüf Deinen Login und versuche es erneut",
+            "reauth_not_possible": "Keine gültige Region gefunden\n\nDu musst die Integration leider ganz neu konfigirieren",
+            "no_filesystem_access": "Diese Integration benötigt Zugriff auf das lokale Dateisystem Deiner Home Assistant Installation, um einen Schlüssel für Deinen FordPass™/The Lincoln Way™ Account speichern zu können.\n\nHierzu wird im in dem Ordner '.storage/' einen Unterordner anlegen. Dies ist jedoch derzeit nicht möglich. Ein interner Test ist fehlgeschlagen. Details hierzu findest Du im LOG Deiner Home Assistant Instanz.\n\nBitte stelle sicher, dass Du die Home Assistant Installation mit dem richtigen Benutzer ausführst, der Schreibzugriff auf das lokale Dateisystem hat.\n\nWenn Du Home Assistant in einem Docker-Container ausführst, stelle sicher, dass Du den Container mit dem richtigen Benutzer ausführst und dass der Container Zugriff auf das lokale Dateisystem hat.\n\nBitte prüfe Deine installation und starte die Einrichtung dieser Integration neu, sobald der Zugriff auf das lokale Dateisystem möglich ist.",
+            "no_brand": "Kein Hersteller (Ford oder Lincoln) erkannt",
+            "oauth_error_final": "## Der Abruf des finalen OAuth-Tokens ist fehlgeschlagen.\nBeim Anfordern des finalen Zugriffstokens von Ford ist ein Fehler aufgetreten. Bist Du sicher, dass die von Dir angegebenen Anmeldeinformationen (`client-id` und `secret`) korrekt sind?\nBitte überprüfe auch das Protokoll Deines Home Assistant auf weitere mögliche Fehlermeldungen. Diese können Dir helfen, die Ursache des Problems zu ermitteln.\n\n#### Mögliche Ursache vom Backend:\n\n{error_info}",
+            "user_rejected_authorize": "## Der Benutzer hat die Autorisierung abgelehnt.\nDer Benutzer hat die Autorisierung für die Verwendung der FordConnect Query-Integration abgelehnt. Bitte überprüfe, ob Du die richtigen Anmeldeinformationen angegeben hast und versuche es erneut.\n\n#### Mögliche Ursache vom Backend:\n\n{error_info}"
+        },
+        "error": {
+            "cannot_connect": "Verbindungsfehler",
+            "invalid_auth": "Authentifizierungsfehler",
+            "invalid_vin": "Die VIN kann nicht in deinem Konto gefunden werden",
+            "invalid_mobile": "Bei Verwendung der südafrikanischen Region muss die Mobiltelefonnummer als Benutzername angegeben werden",
+            "invalid_token": "Das Token ist ungültig. Bitte überprüfe, ob Du das richtige Token aus dem Header-Speicherort kopiert hast. Es sollte mit fordapp:// (oder lincolnapp://) beginnen.",
+            "unknown": "Unbekannter Fehler"
+        },
+        "step": {
+            "user": {
+                "title": "Neues FordPass™/The Lincoln Way™-Konto oder weiteres Fahrzeug hinzufügen",
+                "description": "Da Du schon mindestens ein FordPass™/The Lincoln Way™-Konto konfiguriert hast, musst Du zunächst auswählen, ob Du ein weiteres Fahrzeug, oder neues Konto (oder eine neue Region) hinzufügen möchtest.\n-- --\n### Wichtige Informationen bei mehr als einem Fahrzeug\n\nWenn Du __mehrere__ Fahrzeuge in Deinem FordPass™/The Lincoln Way™-Konto registriert hast, musst Du auch in der FordPass™/The Lincoln Way™-App zunächst das gewünschte Fahrzeug auswählen, bevor Du auf die Daten oder Funktionen des Fahrzeugs zugreifen kannst. __Dieselbe Einschränkung gilt__ auch für diese Home Assistant-Integration.\n\nDer Hauptgrund für diese Einschränkung ist die Tatsache, dass die FordPass™-App und diese Integration eine WebSocket-Verbindung zum Ford-Backend nutzen, die jeweils an ein einzelnes Fahrzeug gebunden ist.\n\nAlle Details findest Du unter: {repo}?tab=readme-ov-file#multi-vehicle-support",
+                "data": {
+                    "setup_type": "Was möchtest Du tun?"
+                },
+                "data_description": {
+                    "setup_type": "Wenn Du mit demselben Account ein zweites Fahrzeug einrichtest, darf immer nur eines der beiden im HA aktiv sein – sonst überschreiben sich die Access-Token gegenseitig"
+                }
+            },
+            "user_connect": {
+                "title": "Neues Ford Fahrzeug hinzufügen",
+                "description": "## Willkommen zur FordConnect Query Integration\nDies ist eine [alternative Integration zu FordPass]({repo}), die die FordConnect Query API nutzt. Diese API bietet __read-only__ Zugriff auf Deine Fahrzeugdaten.\n### Voraussetzungen\n- Dein Fahrzeug muss über die neueste On-Board-Modem-Funktionalität verfügen und bei der FordPass™-Anwendung registriert/autorisiert sein.\n- Einen API-Schlüssel, der zuvor im EU/UK/NA-Ford-Entwicklerportal registriert wurde.\n\nWeitere Informationen findest Du [im _Application Registration Guide_. Dort findest Du auch eine Schritt-für-Schritt-Anleitung]({repo}/blob/main/docs/REGISTER_APPLICATION.md) zur Registrierung eines solchen Schlüssels.\n### Benötigst Du weitere Hilfe?\nAlle weiteren Einrichtungsdetails findest Du [hier im _Integration Setup Guide_]({repo}/blob/main/docs/CONFIGURE_INTEGRATION.md).\n### Abschließender Hinweis in eigener Sache\nWenn Du diese Integration nützlich findest, dann bitte denk doch bitte darüber nach, ob Du mich nicht vielleicht als GitHub-Projekt-Sponsor (oder auf eine der anderen in [meinem Profil@GitHub]({github})) beschriebenen Art) unerstützen möchtest – vielen Dank an die Menschen, die dies bereits tun – Ihr seid großartig!",
+                "data": {
+                    "config_title": "Wähle einen Namen für den Konfigurations-Eintrag aus"
+                }
+            },
+            "select_account": {
+                "title": "FordPass™/The Lincoln Way™-Konto auswählen",
+                "description": "Bitte wähle das FordPass™/The Lincoln Way™-Konto, aus dem Du ein weiteres Fahrzeug hinzufügen möchtest.",
+                "data": {
+                    "account": "FordPass™/The Lincoln Way™ Konto"
+                },
+                "data_description": {
+                    "account": "Wenn Du mit demselben Account ein zweites Fahrzeug einrichtest, darf immer nur eines der beiden im HA aktiv sein – sonst überschreiben sich die Access-Token gegenseitig"
+                }
+            },
+            "token": {
+                "title": "Zugriffs-Token Einrichtung",
+                "description": "Die Token-Einrichtung erfordert einen zweites Browser Fenster (mit aktivierten Developer-Tools - F12), um den finalen Zugriffstoken von Ford zu erhalten.\r\rDies ist recht ungewöhnlich für eine Home Assistant Integration, details findest Du in der [Einrichtungsanleitung]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\r\rBitte befolge die Schritte:\r1. Kopiere die URL aus dem oberen Feld oder klicke auf den nachfolgenden Link (dieser muss in einem neuen Tab/Fenster geöffnet werden): [Mit dem Autorisierungsverfahren beginnen]({url})\r2. Öffne einen weiteren Browser (mit aktivierten Entwicklertools) und füge die kopierte URL in dieses zweiter Browserfenster ein\r3. Gibt Deine FordPass™/The Lincoln Way™-Anmeldeinformationen (erneut) ein und starte den Anmeldeforgang\r4. Beobachte die Registerkarte „Netzwerk“, bis der Request „?code=“ zu sehen ist\r5. Kopiere die vollständige „Request-URL“ dieser Anfrage aus den Browser Entwicklertools und fügen diese hier unten im Token-Feld ein\r6. Klicke auf „OK“ um fortzufahren\n\n> [!TIP]\n> JosephBlock hat ein separates Tool entwickelt, das Dich beim Abruf des Access-Token-Codes unterstützt und die Verwendung der Entwicklertools des Browsers überflüssig macht. Wenn es für Dich OK ist, eine kleine Hilfsanwendung auf Deinem lokalen Computer zu installieren, kannst Du das Tool hier herunterladen: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "data": {
+                    "url": "URL: Füge diese in Deinen Browser ein",
+                    "tokenstr": "Token Request-URL: Nachdem der Anmeldevorgang im Browser abgeschlossen ist, füge die vollständige „Request-URL“ ein"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Erneute Autorisierung erforderlich",
+                "description": "Dein bisheriges Token ist ungültig (geworden) - Du musst nun einen neuen für das Konto {username} erzeugen:\r\rDetails findest Du in der [Einrichtungsanleitung]({repo}/blob/main/doc/OBTAINING_TOKEN.md)\n\nBitte befolge die Schritte:\n1. Kopiere die URL aus dem oberen Feld oder klicke auf den nachfolgenden Link (dieser muss in einem neuen Tab/Fenster geöffnet werden): [Mit dem Autorisierungsverfahren beginnen]({url})\n2. Öffnen einen weiteren Browser (mit aktivierten Entwicklertools) und füge die kopierte URL in dieses zweite Browserfenster ein\n3. Gibt Deine FordPass™/The Lincoln Way™-Anmeldeinformationen (erneut) ein und starte den Anmeldeforgang (lass Dich nicht davon verwirren, dass der Spinner sich nicht aufhört zu drehen, das ist 'normal')\n4. Beobachte die Registerkarte „Netzwerk“, bis der Request „?code=“ zu sehen ist\n5. Kopiere die vollständige „Request-URL“ dieser Anfrage aus den Browser Entwicklertools und fügen diese hier unten im Token-Feld ein\n6. Klicke auf „OK“ um fortzufahren\n\n> [!TIP]\n> JosephBlock hat ein separates Tool entwickelt, das Dich beim Abruf des Access-Token-Codes unterstützt und die Verwendung der Entwicklertools des Browsers überflüssig macht. Wenn es für Dich OK ist, eine kleine Hilfsanwendung auf Deinem lokalen Computer zu installieren, kannst Du das Tool hier herunterladen: [{github_root}/JosephBlock/fordapp-handler]({github_root}/JosephBlock/fordapp-handler).",
+                "data": {
+                    "url": "URL: Füge diese in Deinen Browser ein",
+                    "tokenstr": "Token Request-URL: Nachdem der Anmeldevorgang im Browser abgeschlossen ist, füge die vollständige „Request-URL“ ein"
+                }
+            },
+            "reauth_confirm_connect": {
+                "title": "Erneute Autorisierung erforderlich",
+                "description": "Dein bisheriges Token ist ungültig (geworden) - Du musst nun ein Neues für das Konto {username} erzeugen"
+            },
+            "brand": {
+                "data": {
+                    "brand": "Wähle einen Hersteller aus"
+                }
+            },
+            "new_account_ford": {
+                "data": {
+                    "password": "FordPass™ Passwort",
+                    "username": "FordPass™ Username (Email)",
+                    "region": "FordPass™ Region"
+                },
+                "data_description": {
+                    "username": "Wenn Du ein Mobiltelefon statt einer E-Mail-Adresse verwendest, gib bitte Deine Nummer (ohne die anfängliche 0) sowie + und die Landesvorwahl ein (z. B. +99123456789).",
+                    "region": "Die Region, die Du auswählst, muss mit der Region übereinstimmen, für die Du dein FordPass™-Konto registriert hast. Weitere Details auf GitHub"
+                }
+            },
+            "new_account_lincoln": {
+                "data": {
+                    "password": "The Lincoln Way™ Passwort",
+                    "username": "The Lincoln Way™ Username (Email)",
+                    "region": "The Lincoln Way™ Region"
+                },
+                "data_description": {
+                    "username": "Wenn Du ein Mobiltelefon statt einer E-Mail-Adresse verwendest, gib bitte Deine Nummer (ohne die anfängliche 0) sowie + und die Landesvorwahl ein (z. B. +99123456789).",
+                    "region": "Die Region, die Du auswählst, muss mit der Region übereinstimmen, für die Du dein The Lincoln Way™-Konto registriert hast. Weitere Details auf GitHub"
+                }
+            },
+            "vehicle": {
+                "title": "Zum Hinzufügen ein Fahrzeug auswählen",
+                "description": "Es werden nur Fahrzeuge angezeigt, die derzeit nicht hinzugefügt wurden",
+                "data": {
+                    "vin": "VIN"
+                }
+            },
+            "vin": {
+                "title": "Manuelle VIN-Eingabe",
+                "description": "Bitte gib Deine VIN (Fahrzeug-Identifikationsnummer) manuell ein, da keine Fahrzeuge automatisch gefunden werden konnten.",
+                "data": {
+                    "vin": "VIN Deines Fahrzeugs"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "pressure_unit": "Maßeinheit für Druck",
+                    "scan_interval": "Aktualisierungsintervall der Ford-API Requests (Sekunden)",
+                    "update_interval": "Aktualisierungsintervall der Ford-API Requests (Sekunden)",
+                    "skip_data_existance_check": "Keine Datenexistenzprüfung (fügt alle Entitäten hinzu)",
+                    "force_remote_climate_control": "Die Optionen der Klima Fernsteuerung (❄|☀) [RemoteControl] sollen immer verfügbar sein",
+                    "log_to_filesystem": "Protokolliere API-Antworten im lokalen HA Dateisystem"
+                },
+                "data_description": {
+                    "update_interval": "Das kleinste Interval sind 30 Sekunden",
+                    "scan_interval": "Das kleinste Interval sind 30 Sekunden",
+                    "skip_data_existance_check": "Standardmäßig (mit wenigen Ausnahmen) fügt die Integration nur dann Entitäten hinzu, wenn die zugrunde liegende Datenquelle in der ersten Antwort des Backends gefunden werden kann.",
+                    "force_remote_climate_control": "Wenn Du diese Option aktivierst, werden die von Ford vorgegebenen Einstellungen ignoriert.",
+                    "log_to_filesystem": "Diese Option sollte nicht über einen längeren Zeitraum aktiviert sein!\rDu findest die Dateien unter: './storage/{integration_name}/data_dumps'"
+                },
+                "description": "Einstellungsoptionen für Integration"
+            }
+        }
+    },
+    "services": {
+        "refresh_status": {
+            "name": "Fahrzeugstatus aktualisieren",
+            "description": "Aktualisiert den Status und die Entitäten des Fahrzeugs. Der Vorgang kann bis zu 5 Minuten dauern."
+        },
+        "clear_tokens": {
+            "name": "Token-Cache leeren",
+            "description": "Leert die zwischengespeicherten Tokens (macht eine Re-Authorisierung erforderlich)"
+        },
+        "reload": {
+            "name": "Integration neu laden",
+            "description": "Lädt die FordPass-Integration neu."
+        },
+        "poll_api": {
+            "name": "API aufrufen",
+            "description": "Ruft eine manuelle Datenaktualisierung aus der FordPass-API auf. (Vorsicht: Häufige Aufrufe können zu einer temporären Drosselung/Sperre führen)"
+        },
+        "delete_message": {
+            "name": "FordPass Nachricht löschen",
+            "description": "Löscht eine Nachricht aus der bestehenene Nachrichtenliste",
+            "fields": {
+                "msgid": {
+                    "name": "Message ID",
+                    "description": "Gib eine gültige Nachrichten ID an"
+                }
+            }
+        },
+        "update_departure_schedule": {
+            "name": "Abfahrtspläne festlegen/aktualisieren",
+            "description": "Lege für ausgewählte(n) Tag(e) eine Abfahrtszeit und eine Vorklimatisierungstemperatur fest.",
+            "fields": {
+                "hour": {
+                    "name": "Stunde",
+                    "description": "Abfahrt Stunden bis (0-23)"
+                },
+                "minute": {
+                    "name": "Minute",
+                    "description": "Abfahrt Minuten - in 5min Schritten (0-55)"
+                },
+                "precondition_temperature": {
+                    "name": "Klimatisierungseinstellungen"
+                },
+                "schedule_days": {
+                    "name": "Tage",
+                    "description": "Wähle einen oder mehrere Wochentage"
+                }
+            }
+        },
+        "delete_departure_schedule_by_days": {
+            "name": "Abfahrtspläne an bestimmten Tage löschen",
+            "description": "Löscht den ersten Abfahrtsplan an dem ausgewählten Wochentag.",
+            "fields": {
+                "schedule_days": {
+                    "name": "Tage",
+                    "description": "Wähle einen oder mehrere Wochentage"
+                }
+            }
+        },
+        "delete_departure_schedule_by_ids": {
+            "name": "Abfahrtspläne nach IDs löschen",
+            "description": "Löscht Abfahrtspläne anhand von Schedule-IDs. (Siehe das 'schedule' Attribute des 'Nächste Abfahrtszeit' Sensors)",
+            "fields": {
+                "schedule_ids": {
+                    "name": "Schedule-IDs",
+                    "description": "Gib eine oder mehrere Schedule-IDs als Liste (z. B. [1,2,3]) oder als komma-separierten String (z. B. 1,2,3) an"
+                }
+            }
+        }
+    },
+    "entity": {
+        "button": {
+            "update_data":          {"name": "Lokaler Sync"},
+            "request_refresh":      {"name": "Remote Sync"},
+            "doorlock":             {"name": "Türen verriegeln"},
+            "doorunlock":           {"name": "Türen entriegeln"},
+            "evstart":              {"name": "EV Laden starten"},
+            "evcancel":             {"name": "EV Laden fortfahren"},
+            "evpause":              {"name": "EV Laden pausieren"},
+            "hafshort":             {"name": "Hupen & Blinken [1 Sek.]"},
+            "hafdefault":           {"name": "Hupen & Blinken [3 Sek.]"},
+            "haflong":              {"name": "Hupen & Blinken [5 Sek.]"},
+            "extendremotestart":    {"name": "RC (❄|☀): Laufzeit verlängern"},
+            "msgdeleteall":         {"name": "Nachrichten: Alle Löschen"},
+            "msgdeletelast":        {"name": "Nachrichten: Letzte Löschen"},
+            "trailerlightcheckon":  {"name": "Trailer Light Check: EIN"},
+            "trailerlightcheckoff": {"name": "Trailer Light Check: AUS"},
+            "openwindows":          {"name": "Alle Fenster öffnen"},
+            "closewindows":         {"name": "Alle Fenster schließen"},
+            "eltupdate":            {"name": "Lade Log aktualisieren"}
+        },
+        "device_tracker":   {"tracker": {"name": "Fahrzeug Tracker"}},
+        "image":            {"vehicleimage":  {"name":  "Fahrzeug Abbildung"}},
+        "lock":             {"doorlock":{"name": "Verriegelung"}},
+        "switch": {
+            "ignition":                 {"name": "RC (❄|☀): Start [RemoteControl]"},
+            "elvehcharge":              {"name": "EV Laden (Pause)"},
+            "guardmode":                {"name": "Alarmanlage"},
+            "autosoftwareupdates":      {"name": "Automatische Software Aktualisierungen"},
+            "rccdefrostrear":           {"name": "RC (❄|☀): Heckscheibenheizung [RemoteControl]"},
+            "rccdefrostfront":          {"name": "RC (❄|☀): Frontscheibenheizung [RemoteControl]"},
+            "rccsteeringwheel":         {"name": "RC (❄|☀): Lenkradheizung [RemoteControl]"},
+            "departuretimes":           {"name": "Abfahrtszeiten"}
+        },
+        "number": {
+            "rcctemperature":       {"name": "RC (❄|☀): Temperatur [RemoteControl]"},
+            "elvehtargetcharge":    {"name": "Ziel-Ladestand EV"},
+            "globaltargetsoc":      {"name": "Allgemein: Ziel-Ladestand EV"},
+            "globalaccurrentlimit": {"name": "Stromstärkenlimit (AC)"},
+            "globaldcpowerlimit":   {"name": "Leistungslimit (DC)"}
+        },
+        "sensor": {
+            "alarm":                    {"name": "Alarmanlage",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "DISARMED":     "Deaktiviert",
+                    "PREARMED":     "Wird aktiviert",
+                    "ARMED":        "Scharf",
+                    "ACTIVATED":    "Ausgelöst",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "dieselsystemstatus":       {"name": "Diesel System",
+                "state": {
+                    "UNKNOWN":              "Unbekannt",
+                    "NORMAL_OPERATION":     "Normalbetrieb",
+                    "OVERLOADED":           "Überlastet",
+                    "CLEANING_IN_PROGRESS": "Reinigung läuft",
+                    "AT_LIMIT":             "Grenzwert erreicht",
+                    "OVER_LIMIT":           "Grenzwert überschritten",
+                    "UNRECOGNIZED":         "Nicht erkannt"
+                }
+            },
+            "doorlock":                 {"name": "Verriegelung",
+                "state": {
+                    "LOCKED":       "verschossen",
+                    "PARTLY_LOCKED":"teils verschlossen",
+                    "UNLOCKED":     "offen"
+                }
+            },
+            "doorstatus":               {"name": "Türen",
+                "state": {
+                    "Open":     "offen",
+                    "Closed":   "geschlossen",
+                    "Ajar":     "angelehnt"
+                }
+            },
+            "elvehcharging":            {"name": "EV Ladestatus",
+                "state": {
+                    "UNKNOWN":                  "Unbekannt",
+                    "NOT_PLUGGED_IN":           "Nicht angeschlossen",
+                    "FAULT":                    "Fehler",
+                    "STATION_NOT_COMPATIBLE":   "Ladestation nicht kompatibel",
+                    "STATION_NOT_DETECTED":     "Ladestation nicht erkannt",
+                    "IN_PROGRESS":              "Ladevorgang läuft",
+                    "SCHEDULED":                "Ladevorgang geplant",
+                    "PAUSED":                   "Pausiert",
+                    "STOPPED":                  "Gestoppt",
+                    "COMPLETED":                "Abgeschlossen",
+                    "DISCHARGING":              "Entladen",
+                    "NOT_READY":                "Nicht bereit",
+                    "UNRECOGNIZED":             "Nicht erkannt"
+                }
+            },
+            "elvehplug":                {"name": "EV Steckerstatus",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "DISCONNECTED": "getrennt",
+                    "CONNECTED":    "verbunden",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "gearleverposition":        {"name": "Gang",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "PARK":         "Parken",
+                    "REVERSE":      "Rückwärts",
+                    "NEUTRAL":      "Neutral",
+                    "DRIVE":        "Drive",
+                    "SPORT":        "Sport",
+                    "LOW":          "Low",
+                    "NOT_GEAR_1":   "nicht 1'ster Gang",
+                    "NOT_GEAR_2":   "nicht 2'ter Gang",
+                    "NOT_GEAR_3":   "nicht 3'ter Gang",
+                    "NOT_GEAR_4":   "nicht 4'ter Gang",
+                    "NOT_GEAR_5":   "nicht 5'ter Gang",
+                    "NOT_GEAR_6":   "nicht 6'ter Gang",
+                    "GEAR_1":       "1'ster Gang",
+                    "GEAR_2":       "2'ter Gang",
+                    "GEAR_3":       "3'ter Gang",
+                    "GEAR_4":       "4'ter Gang",
+                    "GEAR_5":       "5'ter Gang",
+                    "GEAR_6":       "6'ter Gang",
+                    "GEAR_7":       "7'ter Gang",
+                    "GEAR_8":       "8'ter Gang",
+                    "GEAR_9":       "9'ter Gang",
+                    "GEAR_10":      "10'ter Gang",
+                    "GEAR_11":      "11'ter Gang",
+                    "GEAR_12":      "12'ter Gang",
+                    "GEAR_13":      "13'ter Gang",
+                    "GEAR_14":      "14'ter Gang",
+                    "GEAR_15":      "15'ter Gang",
+                    "GEAR_16":      "16'ter Gang",
+                    "GEAR_17":      "17'ter Gang",
+                    "GEAR_18":      "18'ter Gang",
+                    "GEAR_19":      "19'ter Gang",
+                    "GEAR_20":      "20'ter Gang",
+                    "GEAR_21":      "21'ter Gang",
+                    "GEAR_22":      "22'ter Gang",
+                    "GEAR_23":      "23'ter Gang",
+                    "GEAR_24":      "24'ter Gang",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "ignitionstatus":           {"name": "Zündung",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "OFF":          "aus",
+                    "ACCESSORY":    "Zubehörmodus",
+                    "ON":           "ein",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "parkingbrakestatus":       {"name": "Feststellbremse",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "OFF":          "aus",
+                    "ON":           "ein",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "tirepressure":             {"name": "Reifendruck-Kontrollsystem & Drücke",
+                "state": {
+                    "UNKNOWN":          "Unbekannt",
+                    "UNSUPPORTED":      "Nicht unterstützt",
+                    "NORMAL_OPERATION": "Normalbetrieb",
+                    "NOT_TRAINED":      "Nicht angelernt",
+                    "SYSTEM_FAULT":     "Systemfehler",
+                    "SENSOR_FAULT":     "Sensorfehler",
+                    "LOW_TIRE_PRESSURE":"Reifendruck zu niedrig",
+                    "UNRECOGNIZED":     "Nicht erkannt"
+                }
+            },
+            "windowposition":           {"name": "Fenster Positionen",
+                "state": {
+                    "Open":     "offen",
+                    "Half":     "halb offen",
+                    "Closed":   "geschlossen"
+                }
+            },
+            "deviceconnectivity":       {"name": "Verbindung",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "DISCONNECTED": "getrennt",
+                    "CONNECTED":    "verbunden",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "seatbelt":                 {"name": "Sicherheitsgurte",
+                "state": {
+                    "UNKNOWN":      "Unknown",
+                    "BUCKLED":      "Angeschnallt",
+                    "UNBUCKLED":    "Nicht angeschnallt",
+                    "UNRECOGNIZED": "Unrecognized"
+                }
+            },
+            "wheeltorquestatus":        {"name": "Drehmoment am Rad",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "OFF":          "aus",
+                    "ON":           "ein",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "brakepedalstatus":         {"name": "Bremspedal",
+                "state": {
+                    "UNKNOWN":      "Unbekannt",
+                    "OFF":          "aus",
+                    "ON":           "ein",
+                    "UNRECOGNIZED": "Nicht erkannt"
+                }
+            },
+            "remotestartstatus":        {"name": "RC (❄|☀): Fernstart",
+                "state": {
+                    "Active":   "Aktiv",
+                    "Inactive": "Inaktiv"
+                }
+            },
+
+            "odometer":                 {"name": "Kilometerstand"},
+            "fuel":                     {"name": "Tankanzeige"},
+            "fuelrange":                {"name": "Reichweite (verbleibend)"},
+            "battery":                  {"name": "Batterie (12V)"},
+            "oil":                      {"name": "Öl Qualität"},
+            "gps":                      {"name": "GPS JSON"},
+            "lastrefresh":              {"name": "letzte Aktualisierung"},
+            "elveh":                    {"name": "EV Daten"},
+            "elvehchargingpower":       {"name": "EV geladen"},
+            "elvehrecuppower":          {"name": "EV Rekuperation"},
+            "speed":                    {"name": "Geschwindigkeit"},
+            "enginespeed":              {"name": "Motordrehzahl"},
+            "indicators":               {"name": "Warnmeldungen"},
+            "coolanttemp":              {"name": "Temperatur Kühlmittel"},
+            "outsidetemp":              {"name": "Temperatur Außen"},
+            "engineoiltemp":            {"name": "Temperatur Motoröl"},
+            "deepsleep":                {"name": "Tiefschlaf"},
+            "firmwareupginprogress":    {"name": "Firmware Update Status"},
+            "firmwareupgstatus":        {"name": "Firmware Update Status"},
+            "zonelighting":             {"name": "Zonenbeleuchtung"},
+            "messages":                 {"name": "Nachrichten"},
+            "exhaustfluidlevel":        {"name": "AdBlue-Stand"},
+            "events":                   {"name": "Ereignisse"},
+            "metrics":                  {"name": "Metriken"},
+            "states":                   {"name": "Status"},
+            "vehicles":                 {"name": "Fahrzeuge"},
+            "etl":                      {"name": "Lade Log"},
+            "soc":                      {"name": "Ladestand"},
+            "evccstatus":               {"name": "EVCC Status-Code"},
+            "yawrate":                  {"name": "Gier und Neigung"},
+            "acceleration":             {"name": "Beschleunigung"},
+            "braketorque":              {"name": "Bremsmoment"},
+            "acceleratorpedalposition": {"name": "Gaspedalstellung"},
+            "torqueattransmission":     {"name": "Drehmoment am Getriebe"},
+            "cabintemperature":         {"name": "Innenraumtemperatur"},
+            "lastenergyconsumed":       {"name": "EV Energieverbrauch (letzte Fahrt)"},
+            "energytransferlogentry":   {"name": "EV Letzter Ladevorgang"},
+            "remotestartcountdown":     {"name": "RC (❄|☀): Verbleibende Zeit"},
+
+            "departureschedules":       {"name": "Nächste Abfahrtszeit"},
+            "otaschedule":              {"name": "Nächste OTA-Prüfung"},
+            "lastfirmwareupdate":       {"name": "Letztes Firmware-Update"},
+            "firmwareupdatehistory":    {"name": "Firmware-Update-Verlauf"},
+            "otareadiness":             {"name": "Update-Bereitschaft"}
+        },
+        "select": {
+            "zonelighting": {
+                "name": "Zonen Beleuchtung",
+                "state": {
+                    "0": "EIN",
+                    "1": "Vorne",
+                    "2": "Hinten",
+                    "3": "Fahrerseite",
+                    "4": "Beifahrerseite",
+                    "off": "AUS"
+                }
+            },
+            "rcctemperature": {
+                "name": "RC (❄|☀): Temperatur [RemoteControl]",
+                "state": {"lo": "LOW",
+                          "16_0": "16.0°C", "16_5": "16.5°C", "17_0": "17.0°C", "17_5": "17.5°C", "18_0": "18.0°C", "18_5": "18.5°C", "19_0": "19.0°C", "19_5": "19.5°C", "20_0": "20.0°C", "20_5": "20.5°C",
+                          "21_0": "21.0°C", "21_5": "21.5°C", "22_0": "22.0°C", "22_5": "22.5°C", "23_0": "23.0°C", "23_5": "23.5°C", "24_0": "24.0°C", "24_5": "24.5°C", "25_0": "25.0°C", "25_5": "25.5°C",
+                          "26_0": "26.0°C", "26_5": "26.5°C", "27_0": "27.0°C", "27_5": "27.5°C", "28_0": "28.0°C", "28_5": "28.5°C", "29_0": "29.0°C", "29_5": "29.5°C", "30_0": "30.0°C",
+                          "hi": "HIGH"}
+            },
+            "rcctemperaturefahrenheit": {
+                "name": "RC (❄|☀): Temperatur [RemoteControl]",
+                "state": {"lo": "LOW",
+                          "16_0": "60.8°F", "16_5": "61.7°F", "17_0": "62.6°F", "17_5": "63.5°F", "18_0": "64.4°F", "18_5": "65.3°F", "19_0": "66.2°F", "19_5": "67.1°F", "20_0": "68.0°F", "20_5": "68.9°F",
+                          "21_0": "69.8°F", "21_5": "70.7°F", "22_0": "71.6°F", "22_5": "72.5°F", "23_0": "73.4°F", "23_5": "74.3°F", "24_0": "75.2°F", "24_5": "76.1°F", "25_0": "77.0°F", "25_5": "77.9°F",
+                          "26_0": "78.8°F", "26_5": "79.7°F", "27_0": "80.6°F", "27_5": "81.5°F", "28_0": "82.4°F", "28_5": "83.3°F", "29_0": "84.2°F", "29_5": "85.1°F", "30_0": "86.0°F",
+                          "hi": "HIGH"}
+            },
+            "rccseatrearleft": {
+                "name": "RC (❄|☀): Sitz hinten links [RemoteControl]",
+                "state": { "off": "aus", "cooled1": "Kühlen Stufe I", "cooled2": "Kühlen Stufe II", "cooled3": "Kühlen Stufe III", "heated1": "Heizen Stufe I", "heated2": "Heizen Stufe II", "heated3": "Heizen Stufe III"}
+            },
+            "rccseatrearright": {
+                "name": "RC (❄|☀): Sitz hinten rechts [RemoteControl]",
+                "state": { "off": "aus", "cooled1": "Kühlen Stufe I", "cooled2": "Kühlen Stufe II", "cooled3": "Kühlen Stufe III", "heated1": "Heizen Stufe I", "heated2": "Heizen Stufe II", "heated3": "Heizen Stufe III"}
+            },
+            "rccseatfrontleft": {
+                "name": "RC (❄|☀): Sitz vorne links [RemoteControl]",
+                "state": { "off": "aus", "cooled1": "Kühlen Stufe I", "cooled2": "Kühlen Stufe II", "cooled3": "Kühlen Stufe III", "heated1": "Heizen Stufe I", "heated2": "Heizen Stufe II", "heated3": "Heizen Stufe III"}
+            },
+            "rccseatfrontright": {
+                "name": "RC (❄|☀): Sitz vorne rechts [RemoteControl]",
+                "state": { "off": "aus", "cooled1": "Kühlen Stufe I", "cooled2": "Kühlen Stufe II", "cooled3": "Kühlen Stufe III", "heated1": "Heizen Stufe I", "heated2": "Heizen Stufe II", "heated3": "Heizen Stufe III"}
+            },
+            "elvehtargetcharge": {
+                "name": "Ziel-Ladestand EV",
+                "state": { "50": "50%", "60": "60%", "70": "70%", "80": "80%", "85": "85%", "90": "90%", "95": "95%", "100": "100%"}
+            },
+            "elvehtargetchargealt1": {
+                "name": "Ziel-Ladestand EV [alternativer Ort 1]",
+                "state": { "50": "50%", "60": "60%", "70": "70%", "80": "80%", "85": "85%", "90": "90%", "95": "95%", "100": "100%"}
+            },
+            "elvehtargetchargealt2": {
+                "name": "Ziel-Ladestand EV [alternativer Ort 2]",
+                "state": { "50": "50%", "60": "60%", "70": "70%", "80": "80%", "85": "85%", "90": "90%", "95": "95%", "100": "100%"}
+            },
+            "globaltargetsoc": {
+                "name": "Allgemein: Ziel-Ladestand EV",
+                "state": { "50": "50%", "60": "60%", "70": "70%", "80": "80%", "85": "85%", "90": "90%", "95": "95%", "100": "100%"}
+            },
+            "globaldcpowerlimit":   {
+                "name": "Leistungslimit (DC)"}
+        }
+    }
+}

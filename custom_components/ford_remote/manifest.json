@@ -1,0 +1,18 @@
+{
+  "domain": "ford_remote",
+  "name": "Ford Remote",
+  "codeowners": [
+    "@broberts2261"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/broberts2261/ha-ford-remote",
+  "integration_type": "device",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/broberts2261/ha-ford-remote/issues",
+  "loggers": [
+    "custom_components.ford_remote"
+  ],
+  "requirements": [],
+  "version": "1.0.0"
+}
