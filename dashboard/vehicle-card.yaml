@@ -1,0 +1,539 @@
+# Ford Remote vehicle card. Needs custom:button-card. Setup: dashboard/README.md
+type: vertical-stack
+cards:
+- type: custom:button-card
+  entity: device_tracker.ford_explorer
+  show_icon: false
+  show_name: false
+  show_state: false
+  triggers_update:
+  - image.ford_explorer
+  - lock.ford_explorer
+  - switch.ford_explorer_remote_start
+  - sensor.ford_explorer_ignition
+  - sensor.ford_explorer_indicators
+  - sensor.ford_explorer_last_refresh
+  - sensor.ford_explorer_remote_start_time_left
+  styles:
+    card:
+    - padding: 12px 14px
+    grid:
+    - grid-template-areas: '"top top top" "s1 . s2" "s3 . s4" "s5 . s6" "s7 . s8"'
+    - grid-template-columns: minmax(128px, 22%) 1fr minmax(128px, 22%)
+    - grid-template-rows: min-content repeat(4, 56px)
+    - row-gap: 4px
+    custom_fields:
+      top:
+      - text-align: left
+      - justify-self: stretch
+      car:
+      - position: absolute
+      - left: '0'
+      - right: '0'
+      - bottom: 8px
+      - height: 244px
+      - z-index: 0
+      - display: flex
+      - align-items: center
+      - justify-content: center
+      - overflow: visible
+      - pointer-events: none
+      s1:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s2:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s3:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s4:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s5:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s6:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s7:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+      s8:
+      - z-index: 1
+      - justify-self: stretch
+      - align-self: center
+      - overflow: visible
+  custom_fields:
+    top: |-
+      [[[
+      const st = e => states[e]?.state, bad = s => s === undefined || ['unknown','unavailable'].includes(s);
+      const lock = st('lock.ford_explorer'), on = st('switch.ford_explorer_remote_start') === 'on', ign = st('sensor.ford_explorer_ignition');
+      const left = Math.round(parseFloat(st('sensor.ford_explorer_remote_start_time_left')) || 0);
+      const col = (t, c) => `<span style="color:${c}">${t}</span>`;
+      const bits = [];
+      bits.push(bad(lock) ? 'Lock status unknown' : lock === 'locked' ? col('Locked', '#22c55e') : col(lock.charAt(0).toUpperCase() + lock.slice(1), '#ef4444'));
+      bits.push(on ? col(`Running${left ? `, ${left} min left` : ''}`, '#f59e0b') : bad(ign) ? 'Engine unknown' : ign === 'OFF' ? 'Engine off' : col('Engine on', '#f59e0b'));
+      const d = new Date(st('sensor.ford_explorer_last_refresh'));
+      let up = 'No recent data';
+      if (!isNaN(d)) {
+        const t = d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+        up = 'Updated ' + (d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) + ', ' + t);
+      }
+      const names = {lowfuel: 'Low fuel', tirepressuremonitorsystemwarning: 'Tire pressure monitor', lowwasherfluid: 'Washer fluid low', malfunctionindicator: 'Check engine', lowengineoilpressure: 'Low oil pressure', enginecoolantovertemp: 'Engine overheating', chargesystemfault: 'Charging system', lowbrakefluid: 'Low brake fluid', brakewarning: 'Brakes', antilockbrake: 'ABS', powertrainmalfunction: 'Powertrain', restraintsindicatorwarning: 'Airbag', checkfuelcap: 'Check fuel cap', airfilterminder: 'Air filter', servicesteering: 'Steering', lightingsystemfailure: 'Exterior light'};
+      const warn = Object.entries(states['sensor.ford_explorer_indicators']?.attributes || {}).filter(([k, v]) => v === true && /_600/.test(k)).map(([k]) => names[k.split('_')[0]] || k.split('_')[0]);
+      return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:18px;font-weight:700">Explorer</span><span style="font-size:12px;opacity:.7">${up}</span></div>
+      <div style="font-size:14px;font-weight:600;margin-top:2px">${bits.join(' &middot; ')}</div>
+      ${warn.length ? `<div style="font-size:13px;margin-top:3px;color:#f59e0b;white-space:normal">Dash warnings: ${warn.join(', ')}</div>` : ''}`;
+      ]]]
+    car: |-
+      [[[
+      const p = states['image.ford_explorer']?.attributes?.entity_picture;
+      return p ? `<img src="${p}" alt="Vehicle" style="display:block;width:100%;max-width:470px;margin:0 auto" />` : '<ha-icon icon="mdi:car-side" style="width:120px;height:120px;margin:0 auto"></ha-icon>';
+      ]]]
+    s1:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_fuel
+        icon: mdi:gas-station
+        name: Fuel
+        show_label: true
+        label: '[[[ const n = parseFloat(entity?.state); const r = parseFloat(states[''sensor.ford_explorer_fuel_range'']?.state); return isNaN(n) ? ''--'' : Math.round(n) + ''%'' + (isNaN(r) ? '''' : '', '' + Math.round(r) + '' mi''); ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const n = parseFloat(entity?.state); return n <= 10 ? ''#ef4444'' : n <= 20 ? ''#f59e0b'' : ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+        triggers_update:
+        - sensor.ford_explorer_fuel_range
+      do_not_eval: true
+    s2:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_doors
+        icon: mdi:car-door
+        name: Doors
+        show_label: true
+        label: '[[[ const o = Object.entries(entity?.attributes || {}).filter(([k, v]) => /^(driverFront|passengerFront|rearLeft|rearRight|tailgate|innerTailgate|hood)$/.test(k) && v !== ''CLOSED'').map(([k]) => ({driverFront: ''Driver'', passengerFront: ''Passenger'', rearLeft: ''Rear left'', rearRight: ''Rear right'', tailgate: ''Tailgate'', innerTailgate: ''Tailgate'', hood: ''Hood''})[k]); const u = [...new Set(o)]; const s = entity?.state; if (!s || [''unknown'', ''unavailable''].includes(s)) return ''--''; return u.length ? (u.length > 1 ? u.length + '' open'' : u[0] + '' open'') : s; ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const o = Object.entries(entity?.attributes || {}).filter(([k, v]) => /^(driverFront|passengerFront|rearLeft|rearRight|tailgate|innerTailgate|hood)$/.test(k) && v !== ''CLOSED'').map(([k]) => ({driverFront: ''Driver'', passengerFront: ''Passenger'', rearLeft: ''Rear left'', rearRight: ''Rear right'', tailgate: ''Tailgate'', innerTailgate: ''Tailgate'', hood: ''Hood''})[k]); const u = [...new Set(o)]; return u.length ? ''#ef4444'' : ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s3:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_tire_pressure
+        icon: mdi:car-tire-alert
+        name: Tires
+        show_label: true
+        label: '[[[ const p = Object.entries(entity?.attributes || {}).filter(([k, v]) => /^(frontLeft|frontRight|rearLeft|rearRight)$/i.test(k)).map(([k, v]) => { const x = parseFloat(v); return /bar/i.test(v) ? x * 14.504 : /kpa/i.test(v) ? x * 0.145 : x; }).filter(x => !isNaN(x)); const s = entity?.state; if (p.length) return ''Min '' + Math.round(Math.min(...p)) + '' psi''; if (!s || [''unknown'', ''unavailable''].includes(s)) return ''--''; if (s === ''SYSTEM_FAULT'') return ''Sensor fault''; return /^(NORMAL|OK|SYSTEM_ACTIVE)/i.test(s) ? ''OK'' : s.replace(/_/g, '' '').toLowerCase(); ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const s = entity?.state; return !s || /^(NORMAL|OK|SYSTEM_ACTIVE|unknown|unavailable)/i.test(s) ? ''#9aa0a6'' : ''#f59e0b''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s4:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_windows
+        icon: mdi:car-windshield
+        name: Windows
+        show_label: true
+        label: '[[[ const s = entity?.state; return !s || [''unknown'', ''unavailable''].includes(s) ? ''--'' : s; ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const s = entity?.state; return !s || [''Closed'', ''unknown'', ''unavailable''].includes(s) ? ''#9aa0a6'' : ''#ef4444''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s5:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_oil_life
+        icon: mdi:oil
+        name: Oil life
+        show_label: true
+        label: '[[[ const n = parseFloat(entity?.state); return isNaN(n) ? ''--'' : Math.round(n) + ''%''; ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const n = parseFloat(entity?.state); return n <= 5 ? ''#ef4444'' : n <= 15 ? ''#f59e0b'' : ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s6:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_odometer
+        icon: mdi:counter
+        name: Odometer
+        show_label: true
+        label: '[[[ const n = parseFloat(entity?.state); return isNaN(n) ? ''--'' : Math.round(n).toLocaleString(''en-US'') + '' mi''; ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ return ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s7:
+      card:
+        type: custom:button-card
+        entity: sensor.ford_explorer_battery
+        icon: mdi:car-battery
+        name: Battery
+        show_label: true
+        label: '[[[ const n = parseFloat(entity?.state); const b = parseFloat(entity?.attributes?.batteryVoltage); return isNaN(n) ? ''--'' : Math.round(n) + ''%'' + (isNaN(b) ? '''' : '', '' + b.toFixed(1) + '' V''); ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ const n = parseFloat(entity?.state); return n <= 30 ? ''#ef4444'' : n <= 50 ? ''#f59e0b'' : ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+    s8:
+      card:
+        type: custom:button-card
+        entity: device_tracker.ford_explorer
+        icon: mdi:map-marker
+        name: Location
+        show_label: true
+        label: '[[[ const s = entity?.state; return !s || [''unknown'', ''unavailable''].includes(s) ? ''--'' : s === ''home'' ? ''Home'' : s === ''not_home'' ? ''Away'' : s; ]]]'
+        styles:
+          card:
+          - height: 48px
+          - padding: 4px 8px
+          - border-radius: 12px
+          - background: rgba(18, 20, 24, 0.72)
+          - border: 1px solid rgba(255, 255, 255, 0.14)
+          - box-shadow: none
+          - color: '#ffffff'
+          grid:
+          - grid-template-areas: '"i l" "i n"'
+          - grid-template-columns: 22px 1fr
+          - grid-template-rows: 1fr 1fr
+          - column-gap: 8px
+          icon:
+          - width: 22px
+          - height: 22px
+          - color: '[[[ return ''#9aa0a6''; ]]]'
+          label:
+          - justify-self: start
+          - align-self: end
+          - font-size: 13px
+          - font-weight: 800
+          - white-space: nowrap
+          name:
+          - justify-self: start
+          - align-self: start
+          - font-size: 11px
+          - opacity: 0.85
+        tap_action:
+          action: more-info
+      do_not_eval: true
+  tap_action:
+    action: none
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: custom:button-card
+    entity: switch.ford_explorer_remote_start
+    icon: mdi:engine
+    show_label: true
+    triggers_update:
+    - sensor.ford_explorer_remote_start_time_left
+    name: '[[[ return entity?.state === ''on'' ? ''Stop car'' : ''Start car''; ]]]'
+    label: '[[[ if (entity?.state === ''unavailable'') return ''Not connected''; if (entity?.state !== ''on'') return ''Remote start''; const m = Math.round(parseFloat(states[''sensor.ford_explorer_remote_start_time_left'']?.state) || 0); return m ? ''Running, '' + m + '' min left'' : ''Running''; ]]]'
+    tap_action:
+      action: toggle
+      confirmation:
+        text: '[[[ return entity?.state === ''on'' ? ''Turn the Explorer off?'' : ''Start the Explorer? Only start it outside or with the garage door open, because of carbon monoxide.''; ]]]'
+    hold_action:
+      action: none
+    styles:
+      card:
+      - height: 64px
+      - padding: 8px 14px
+      - border-radius: 16px
+      grid:
+      - grid-template-areas: '"i n" "i l"'
+      - grid-template-columns: 34px 1fr
+      - grid-template-rows: 1fr 1fr
+      - column-gap: 12px
+      icon:
+      - width: 32px
+      - height: 32px
+      name:
+      - justify-self: start
+      - align-self: end
+      - font-size: 16px
+      - font-weight: 700
+      label:
+      - justify-self: start
+      - align-self: start
+      - font-size: 12px
+      - opacity: 0.8
+    state:
+    - value: 'on'
+      styles:
+        card:
+        - background-color: rgba(245, 158, 11, 0.18)
+        - border: 1px solid rgba(245, 158, 11, 0.55)
+        icon:
+        - color: '#f59e0b'
+    - operator: default
+      styles:
+        card:
+        - background-color: rgba(34, 197, 94, 0.18)
+        - border: 1px solid rgba(34, 197, 94, 0.55)
+        icon:
+        - color: '#22c55e'
+  - type: custom:button-card
+    entity: lock.ford_explorer
+    icon: '[[[ return entity?.state === ''locked'' ? ''mdi:car-door-lock'' : ''mdi:car-door-lock-open''; ]]]'
+    name: '[[[ return [''locked'', ''unlocking''].includes(entity?.state) ? ''Unlock doors'' : ''Lock doors''; ]]]'
+    show_label: true
+    label: '[[[ const s = entity?.state; return {locked: ''Locked now'', unlocked: ''Unlocked now'', locking: ''Locking'', unlocking: ''Unlocking'', jammed: ''Jammed''}[s] || ''Status unknown''; ]]]'
+    tap_action:
+      action: '[[[ return [''locking'', ''unlocking''].includes(entity?.state) ? ''none'' : ''perform-action''; ]]]'
+      confirmation: '[[[ return entity?.state === ''locked'' ? {text: ''Unlock the Explorer?''} : false; ]]]'
+      perform_action: '[[[ return entity?.state === ''locked'' ? ''lock.unlock'' : ''lock.lock''; ]]]'
+      target:
+        entity_id: lock.ford_explorer
+    hold_action:
+      action: none
+    styles:
+      card:
+      - height: 64px
+      - padding: 8px 14px
+      - border-radius: 16px
+      grid:
+      - grid-template-areas: '"i n" "i l"'
+      - grid-template-columns: 34px 1fr
+      - grid-template-rows: 1fr 1fr
+      - column-gap: 12px
+      icon:
+      - width: 32px
+      - height: 32px
+      name:
+      - justify-self: start
+      - align-self: end
+      - font-size: 16px
+      - font-weight: 700
+      label:
+      - justify-self: start
+      - align-self: start
+      - font-size: 12px
+      - opacity: 0.8
+    state:
+    - value: unlocked
+      styles:
+        card:
+        - background-color: rgba(239, 68, 68, 0.18)
+        - border: 1px solid rgba(239, 68, 68, 0.55)
+        icon:
+        - color: '#ef4444'
+    - operator: default
+      styles:
+        card:
+        - background-color: rgba(154, 160, 166, 0.18)
+        - border: 1px solid rgba(154, 160, 166, 0.55)
+        icon:
+        - color: '#9aa0a6'

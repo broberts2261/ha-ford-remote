@@ -30,6 +30,10 @@ Needs Home Assistant 2026.9 or later. Back up first.
 
 Don't run it alongside another FordPass integration on the same Ford account.
 
+## Dashboard card
+
+An optional tablet card with status, remote start and lock/unlock is in [dashboard](dashboard/README.md).
+
 ## Safety
 
 - Never start the vehicle in a closed or attached garage. Exhaust contains carbon monoxide.
